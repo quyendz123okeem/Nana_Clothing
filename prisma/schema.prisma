@@ -1,0 +1,576 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SignupChallenge {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  phone       String   @unique
+  name        String
+  password    String
+  providerSid String?
+  codeHash    String?
+  attempts    Int      @default(0)
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model User {
+  phone            String?        @unique
+  phoneVerifiedAt  DateTime?
+  id               String         @id @default(cuid())
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  email            String         @unique
+  password         String?
+  name             String
+  verified         Boolean        @default(false)
+  userRoleList     UserRole[]
+  addressList      Address[]
+  cartList         Cart?
+  wishlistList     Wishlist[]
+  orderList        Order[]
+  reviewList       Review[]
+  chatSessionList  ChatSession[]
+  userBehaviorList UserBehavior[]
+  notificationList Notification[]
+  auditLogList     AuditLog[]
+  refreshTokenList RefreshToken[]
+  accountTokenList AccountToken[]
+
+  @@index([createdAt])
+}
+
+model Role {
+  id                 String           @id @default(cuid())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  name               String           @unique
+  userRoleList       UserRole[]
+  rolePermissionList RolePermission[]
+
+  @@index([createdAt])
+}
+
+model Permission {
+  id                 String           @id @default(cuid())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  name               String           @unique
+  rolePermissionList RolePermission[]
+
+  @@index([createdAt])
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+
+  @@unique([userId, roleId])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id])
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@index([createdAt])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  name      String
+  phone     String
+  line      String
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model Brand {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  name        String    @unique
+  productList Product[]
+
+  @@index([createdAt])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  name        String    @unique
+  productList Product[]
+
+  @@index([createdAt])
+}
+
+model Color {
+  id                 String           @id @default(cuid())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  name               String           @unique
+  productVariantList ProductVariant[]
+
+  @@index([createdAt])
+}
+
+model Size {
+  id                 String           @id @default(cuid())
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  name               String           @unique
+  guide              String?
+  productVariantList ProductVariant[]
+
+  @@index([createdAt])
+}
+
+model Collection {
+  id                    String              @id @default(cuid())
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  name                  String              @unique
+  collectionProductList CollectionProduct[]
+
+  @@index([createdAt])
+}
+
+model CollectionProduct {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id])
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id])
+
+  @@unique([collectionId, productId])
+  @@index([createdAt])
+  @@index([collectionId])
+  @@index([productId])
+}
+
+model Product {
+  id                    String              @id @default(cuid())
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  collectionProductList CollectionProduct[]
+  name                  String
+  description           String
+  material              String
+  price                 Int
+  sale                  Int?
+  categoryId            String
+  category              Category            @relation(fields: [categoryId], references: [id])
+  brandId               String
+  brand                 Brand               @relation(fields: [brandId], references: [id])
+  deleted               Boolean             @default(false)
+  productImageList      ProductImage[]
+  productVariantList    ProductVariant[]
+  wishlistList          Wishlist[]
+  reviewList            Review[]
+  userBehaviorList      UserBehavior[]
+  productEmbeddingList  ProductEmbedding?
+
+  @@index([createdAt])
+  @@index([categoryId])
+  @@index([brandId])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  url       String
+
+  @@index([createdAt])
+  @@index([productId])
+}
+
+model ProductVariant {
+  id                       String                 @id @default(cuid())
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+  productId                String
+  product                  Product                @relation(fields: [productId], references: [id])
+  colorId                  String
+  color                    Color                  @relation(fields: [colorId], references: [id])
+  sizeId                   String
+  size                     Size                   @relation(fields: [sizeId], references: [id])
+  sku                      String                 @unique
+  stock                    Int
+  inventoryTransactionList InventoryTransaction[]
+  cartItemList             CartItem[]
+  orderItemList            OrderItem[]
+
+  @@unique([productId, colorId, sizeId])
+  @@index([createdAt])
+  @@index([productId])
+  @@index([colorId])
+  @@index([sizeId])
+}
+
+model InventoryTransaction {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  delta     Int
+  reason    String
+
+  @@index([createdAt])
+  @@index([variantId])
+}
+
+model Cart {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  userId       String     @unique
+  user         User       @relation(fields: [userId], references: [id])
+  cartItemList CartItem[]
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  cartId    String
+  cart      Cart           @relation(fields: [cartId], references: [id])
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  quantity  Int
+
+  @@unique([cartId, variantId])
+  @@index([createdAt])
+  @@index([cartId])
+  @@index([variantId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([productId])
+}
+
+model Order {
+  requestKey      String?      @unique
+  requestDigest   String?
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  userId          String?
+  user            User?        @relation(fields: [userId], references: [id])
+  email           String
+  name            String
+  phone           String
+  line            String
+  total           Int
+  shipping        Int
+  discount        Int
+  status          String
+  orderItemList   OrderItem[]
+  paymentList     Payment?
+  shipmentList    Shipment?
+  couponUsageList CouponUsage?
+  returnList      Return?
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model OrderItem {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id])
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  price     Int
+  quantity  Int
+  title     String
+
+  @@index([createdAt])
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model Payment {
+  checkoutUrl            String?
+  expiresAt              DateTime?
+  id                     String               @id @default(cuid())
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  orderId                String               @unique
+  order                  Order                @relation(fields: [orderId], references: [id])
+  method                 String
+  amount                 Int
+  status                 String
+  paymentTransactionList PaymentTransaction[]
+
+  @@index([status, expiresAt])
+  @@index([createdAt])
+  @@index([orderId])
+}
+
+model PaymentTransaction {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  reference String   @unique
+  status    String
+  amount    Int
+
+  @@index([createdAt])
+  @@index([paymentId])
+}
+
+model Shipment {
+  carrier   String?
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+  tracking  String
+  status    String
+
+  @@index([createdAt])
+  @@index([orderId])
+}
+
+model Coupon {
+  id              String        @id @default(cuid())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  code            String        @unique
+  percent         Int
+  expires         DateTime
+  active          Boolean       @default(true)
+  couponUsageList CouponUsage[]
+
+  @@index([createdAt])
+}
+
+model CouponUsage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([createdAt])
+  @@index([couponId])
+  @@index([orderId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  rating    Int
+  body      String
+
+  @@unique([userId, productId])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([productId])
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  title     String
+  url       String
+  href      String
+
+  @@index([createdAt])
+}
+
+model Return {
+  receivedAt DateTime?
+  restocked  Boolean   @default(false)
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  orderId    String    @unique
+  order      Order     @relation(fields: [orderId], references: [id])
+  reason     String
+  status     String
+
+  @@index([createdAt])
+  @@index([orderId])
+}
+
+model ChatSession {
+  id              String        @id @default(cuid())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  userId          String?
+  user            User?         @relation(fields: [userId], references: [id])
+  token           String        @unique
+  chatMessageList ChatMessage[]
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id])
+  role      String
+  body      String
+
+  @@index([createdAt])
+  @@index([sessionId])
+}
+
+model UserBehavior {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  kind      String
+  query     String?
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([productId])
+}
+
+model ProductEmbedding {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  productId String   @unique
+  product   Product  @relation(fields: [productId], references: [id])
+  vector    Float[]
+  source    String
+
+  @@index([createdAt])
+  @@index([productId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  body      String
+  read      Boolean  @default(false)
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  target    String
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  hash      String   @unique
+  expires   DateTime
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+  value     String
+
+  @@index([createdAt])
+}
+
+model AccountToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  hash      String   @unique
+  purpose   String
+  expires   DateTime
+
+  @@index([createdAt])
+  @@index([userId])
+}

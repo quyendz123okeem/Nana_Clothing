@@ -1,0 +1,27 @@
+node_modules
+.env
+.next
+/web/next-env.d.ts
+dist
+.pgdata
+*.log
+*.tsbuildinfo
+playwright-report
+test-results
+*.dump
+.sms-dev/
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.sql.gz
+# Local source photos, academic submissions and generated working files
+/Image/
+/docs/CLO/
+/docs/diagrams/
+/docs/*.html
+/docs/*.csv
+/docs/*.png
+/*.txt
+~$*
